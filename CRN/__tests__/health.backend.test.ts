@@ -1,3 +1,5 @@
+
+//health.backend.test.ts
 //run: npm run test:backend 
 
 /**
@@ -11,9 +13,67 @@
  * 5. Authentication: Tests that the /login route correctly rejects invalid credentials.
  */
 
-const BASE_URL = "http://localhost:8000";
+const adminCredentials = {
+    username: 'admin',
+    password: 'password',
+};
 
-describe("Backend API & Security (SCRUM-39)", () => {
+
+const invalidCredentials = {
+    username: 'invalidUser',
+    password: 'invalidPassword',
+};
+const BASE_URL = process.env.BACKEND_URL; 
+
+describe("Endpoints", () => {
+  
+  test('HB00: API is reachable', async () => {
+    const response = await fetch(`${BASE_URL}/health`);
+    const data = await response.json();
+    expect(response.status).toBe(200);
+    expect(data.success).toBe(true);
+  });
+
+  test("HB01: GET /events returns data", async () => {
+  const response = await fetch(`${BASE_URL}/events`); 
+  const data = await response.json();
+  
+  expect(response.status).toBe(200);
+  expect(data.success).toBe(true);
+  expect(Array.isArray(data.data)).toBe(true); // Checks the nested array
+  }, 10_000);
+
+  test("Security: Block unauthorized table access", async () => {
+    const response = await fetch(`${BASE_URL}/dynamic?table=users`);
+    const data = await response.json();
+    expect(data.error).toBe("Table is not in the allow list");
+  });
+
+  test("SQL Injection: Sanitize malicious table names", async () => {
+    const maliciousInput = "events;DROP TABLE events;--";
+    const response = await fetch(`${BASE_URL}/dynamic?table=${encodeURIComponent(maliciousInput)}`);
+    const data = await response.json();
+    expect(data.error).toMatch(/allow list/);
+  });
+
+  test("Security: Reject login with invalid credentials", async () => {
+    const response = await fetch(`${BASE_URL}/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: invalidCredentials.username,
+        password: invalidCredentials.password, 
+      })
+    });
+
+    const data = await response.json();
+
+    expect(data.success).toBe(false);
+    console.log("🔒 Auth Test Result:", data.error || "Access Denied");
+  });
+
+});
+describe("Security", () => {
   
   test("Health Check: API is reachable", async () => {
     const response = await fetch(`${BASE_URL}/health`);
