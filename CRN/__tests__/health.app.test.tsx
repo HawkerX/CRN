@@ -3,26 +3,13 @@ import React from 'react';
 import renderer from 'react-test-renderer';
 import App from '../App';
 
-// Mock React Native's useColorScheme so it doesn't return null
 jest.mock('react-native/Libraries/Utilities/useColorScheme', () => ({
   default: () => 'light',
 }));
 
-
-describe('Page', () => {
-  it('HAP00: renders successfully', async () => {
+describe('App Health', () => {
+  it('HAP00: App page renders successfully', async () => {
     let tree;
-    // Wrapping in act because App.tsx likely has state updates on load
-    await renderer.act(async () => {
-      tree = renderer.create(<App />);
-    });
-    expect(tree).toBeTruthy();
-  });
-});
-describe('Components', () => {
-  it('HAC00: Search bar renders successfully', async () => {
-    let tree;
-    // Wrapping in act because App.tsx likely has state updates on load
     await renderer.act(async () => {
       tree = renderer.create(<App />);
     });
