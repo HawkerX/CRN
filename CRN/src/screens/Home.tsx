@@ -4,6 +4,7 @@ import { Layout, Text, Icon, useTheme } from '@ui-kitten/components';
 import { AppHeader } from '../navigation/AppHeader';
 import { mockResources } from '../data/mockData';
 import eventsData from '../../scripts/events_geocoded.json';
+import coursesData from '../../scripts/uwm_courses.json';
 import { useRecentlySearched } from '../context/RecentlySearchedContext';
 type Event = {
   id: string;
@@ -50,6 +51,11 @@ export default function Home({ navigation }: any) {
   const theme = useTheme();
   const todayEvents = useMemo(() => getTodaysEvents(), []);
   const displayedEvents = todayEvents.slice(0, 3);
+  const stats = useMemo(() => ({
+    events:    allEvents.length,
+    resources: mockResources.length,
+    courses:   (coursesData as any[]).length,
+  }), []);
   const { recentSearches, clearRecentSearches  } = useRecentlySearched();
   const now = new Date();
   const hour = now.getHours();
@@ -135,6 +141,16 @@ export default function Home({ navigation }: any) {
             onPress={() => navigation.navigate('Map')}
           />
         </View>
+
+        {/* Stats */}
+        <StatStrip
+          tc={tc}
+          items={[
+            { icon: 'calendar-outline', value: stats.events,    label: 'Events',    color: tc.primary },
+            { icon: 'book-outline',     value: stats.resources, label: 'Resources', color: tc.success },
+            { icon: 'award-outline',    value: stats.courses,   label: 'Courses',   color: tc.warning },
+          ]}
+        />
 
         {/* My Classes tile */}
         <SectionTile
@@ -244,6 +260,45 @@ export default function Home({ navigation }: any) {
     </Layout>
   );
 }
+
+function StatStrip({ items, tc }: {
+  items: { icon: string; value: number; label: string; color: string }[];
+  tc: any;
+}) {
+  return (
+    <View style={[statStyles.card, { backgroundColor: tc.surface, borderColor: tc.border }]}>
+      <Text style={[statStyles.cardTitle, { color: tc.hint }]}>Stats</Text>
+      <View style={[statStyles.divider, { backgroundColor: tc.border }]} />
+      <View style={statStyles.row}>
+        {items.map((item, index) => (
+          <React.Fragment key={item.label}>
+            {index > 0 && <View style={[statStyles.separator, { backgroundColor: tc.border }]} />}
+            <View style={statStyles.cell}>
+              <View style={[statStyles.iconWrap, { backgroundColor: item.color + '22' }]}>
+                <Icon name={item.icon} style={statStyles.icon} fill={item.color} />
+              </View>
+              <Text style={[statStyles.value, { color: tc.text }]}>{item.value.toLocaleString()}</Text>
+              <Text style={[statStyles.label, { color: tc.hint }]}>{item.label}</Text>
+            </View>
+          </React.Fragment>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+const statStyles = StyleSheet.create({
+  card:      { borderWidth: 1, borderRadius: 16, overflow: 'hidden', paddingHorizontal: 14, paddingTop: 12, paddingBottom: 14 },
+  cardTitle: { fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 10 },
+  divider:   { height: 1, marginBottom: 12 },
+  row:       { flexDirection: 'row' },
+  cell:      { flex: 1, alignItems: 'center', gap: 4 },
+  separator: { width: 1, alignSelf: 'stretch' },
+  iconWrap:  { width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  icon:      { width: 16, height: 16 },
+  value:     { fontSize: 18, fontWeight: '800', letterSpacing: -0.5 },
+  label:     { fontSize: 11, fontWeight: '500' },
+});
 
 function QuickTile({ icon, label, color, bg, border, onPress }: {
   icon: string; label: string; color: string;
